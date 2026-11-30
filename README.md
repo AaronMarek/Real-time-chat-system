@@ -12,6 +12,25 @@ Backend de mensajería en tiempo real desarrollado con Java y Spring Boot: conve
 - JUnit 5, Mockito, Testcontainers
 - Docker y Docker Compose
 
+## Estructura del proyecto
+
+Arquitectura por capas. Todo el código se encuentra dentro del paquete io.github.aaronmarek.realtimechat:
+
+|Paquete|Responsabilidad|
+|---|---|
+|config|Clases de configuración de Spring (beans, OpenAPI, CORS...)|
+|security|Configuración de Spring Security, gestión de JWT y filtros de seguridad|
+|websocket|Configuración de STOMP/WebSocket, interceptores y listeners de eventos de conexión|
+|controller|Controladores REST: reciben las peticiones, delegan en los servicios y devuelven DTOs|
+|service|Lógica de negocio y gestión de transacciones|
+|repository|Acceso a datos (Spring Data JPA)|
+|entity|Entidades JPA mapeadas con las tablas de la base de datos|
+|dto|Objetos de petición y respuesta expuestos por la API|
+|mapper|Conversión entre entidades y DTOs|
+|exception|Excepciones personalizadas y gestión global de errores|
+
+Las migraciones de la base de datos (Flyway) se almacenan en src/main/resources/db/migration y los diagramas del proyecto en docs/.
+
 ## Hoja de ruta
 
 - [x] Fase 1: configuración inicial del proyecto
