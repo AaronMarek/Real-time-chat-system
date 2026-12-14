@@ -1,6 +1,6 @@
-# Data model
+# Modelo de datos
 
-Relational model (MySQL 8.4) managed with Flyway migrations. Tables use plural `snake_case` names and timestamps are stored in UTC as `DATETIME(6)`.
+Modelo relacional (MySQL 8.4) gestionado mediante migraciones de Flyway. Las tablas utilizan nombres en plural con formato `snake_case` y las marcas de tiempo se almacenan en UTC como `DATETIME(6)`.
 
 ```mermaid
 erDiagram
@@ -44,27 +44,27 @@ erDiagram
     }
 ```
 
-## Tables
+## Tablas
 
-| Table | Purpose |
+| Tabla | Propósito |
 |---|---|
-| `users` | Registered users and their basic profile |
-| `conversations` | A chat space: a private conversation (`DIRECT`) or a chat room (`ROOM`) |
-| `conversation_participants` | Which users belong to which conversation, their role and read position |
-| `messages` | Every message sent, always inside a conversation |
+| `users` | Usuarios registrados y su información básica de perfil. |
+| `conversations` | Un espacio de chat: una conversación privada (`DIRECT`) o una sala de chat (`ROOM`). |
+| `conversation_participants` | Usuarios que pertenecen a cada conversación, su rol y su posición de lectura. |
+| `messages` | Todos los mensajes enviados, siempre dentro de una conversación. |
 
-## Integrity rules
+## Reglas de integridad
 
-- `DIRECT` conversations have no `name`, have a `direct_key` and exactly 2 participants (checked by the service layer).
-- `ROOM` conversations require a `name` and have no `direct_key`.
-- A user can appear only once per conversation: `(conversation_id, user_id)` is unique.
-- `username` and `email` are unique and case-insensitive (default MySQL collation).
+- Las conversaciones `DIRECT` no tienen `name`, tienen un `direct_key` y exactamente 2 participantes (comprobado por la capa de servicio).
+- Las conversaciones `ROOM` requieren un `name` y no tienen `direct_key`.
+- Un usuario solo puede aparecer una vez por conversación: `(conversation_id, user_id)` es único.
+- `username` y `email` son únicos y no distinguen entre mayúsculas y minúsculas (intercalación predeterminada de MySQL).
 
-## Design decisions
+## Decisiones de diseño
 
-- **Unified conversations:** private chats and rooms share the same tables, so there is a single message table and a single code path for sending messages and reading history.
-- **One private chat per "pair of" users:** `direct_key` stores `smallerUserId:largerUserId` (for example `12:57`) and is unique, so the database itself prevents duplicate private chats. It is `NULL` for rooms.
-- **Read tracking by cursor:** `last_read_message_id` marks the last message a participant has read. Unread counters and read receipts are derived from it, without one row per message and recipient.
-- **Online status is not stored:** presence depends on live WebSocket sessions and would go stale after a crash, so it is tracked in memory. Only `last_seen_at` is persisted.
-- **History pagination:** messages are read in pages by `id` (`id < :beforeId ORDER BY id DESC LIMIT n`), supported by an index on (`conversation_id`, `id`).
-- **Deferred on purpose:** notifications and push subscriptions (phase 6) and client-generated message ids for retry-safe sending (phase 5). Each one will be a new Flyway migration.
+- **Conversaciones unificadas:** los chats privados y las salas comparten las mismas tablas, por lo que existe una única tabla de mensajes y un único flujo de código para enviar mensajes y consultar el historial.
+- **Un chat privado por cada pareja de usuarios:** `direct_key` almacena `smallerUserId:largerUserId` (por ejemplo, `12:57`) y es único, por lo que la propia base de datos impide la creación de chats privados duplicados. Su valor es `NULL` en las salas.
+- **Seguimiento de lectura mediante cursor:** `last_read_message_id` marca el último mensaje que ha leído un participante. Los contadores de mensajes no leídos y las confirmaciones de lectura se calculan a partir de este valor, sin necesidad de crear una fila por cada mensaje y destinatario.
+- **El estado en línea no se almacena:** la presencia depende de las sesiones WebSocket activas y podría quedar desactualizada después de un fallo, por lo que se controla en memoria. Solo se persiste `last_seen_at`.
+- **Paginación del historial:** los mensajes se consultan por páginas mediante `id` (`id < :beforeId ORDER BY id DESC LIMIT n`), con el soporte de un índice sobre (`conversation_id`, `id`).
+- **Funcionalidades aplazadas intencionadamente:** las notificaciones y suscripciones push (fase 6), así como los identificadores de mensajes generados por el cliente para permitir reintentos de envío seguros (fase 5). Cada una se implementará mediante una nueva migración de Flyway.
