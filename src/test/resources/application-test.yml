@@ -1,0 +1,4 @@
+app:
+  security:
+    jwt:
+      secret: test-only-secret-with-at-least-32-bytes-0123456789
