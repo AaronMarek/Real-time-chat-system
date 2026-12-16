@@ -36,6 +36,8 @@ sequenceDiagram
 | `email` | Correo electrónico valido, hasta 255 caracteres |
 | `password` | Entre 8 y 72 caracteres (limite de BCrypt) |
 | `displayName` | Opcional, hasta 50 caracteres. Por defecto, utiliza el nombre de usuario |
+| `usernameOrEmail` (login) | Requerido. Si contiene `@` se tratara como email, si no se tratara como username |
+| `password` (login) | Requerido |
 
 ## Token
 
@@ -68,12 +70,15 @@ Los errores utilizan el formato estandar `ProblemDetail` (RFC 9457, `application
 
 Los errores de validacion (`400`) añaden un objeto `errors` con un mensaje por cada campo no valido
 
+Los errores de autenticacion generados por Spring Security (token ausente, no valido o caducado) devuelven 401 con una cabecera WWW-Authenticate: Bearer y un cuerpo vacio.
+
 ## Decisiones de diseño
 
 - **Sin estado (*stateless*):** no se utilizan sesiones HTTP ni cookies, por lo que la proteccion CSRF esta deshabilitada. El token se envia en la cabecera `Authorization`.
 - **Spring Security Resource Server en lugar de un filtro escrito manualmente:** Spring valida la firma y la fecha de expiracion. Ademas, el mismo decodificador se utilizara para autenticar las conexiones WebSocket en la fase 5
-- **BCrypt** para las contraseñas. Unicamente se almacena el hash de cada contraseña.
-- **Error de inicio de sesión generico:** un nombre de usuario incorrecto y una contraseña incorrecta devuelven el mismo `401`, evitando que el endpoint revele que nombres de usuario existen. El registro si informa de los duplicados (`409`).
+- **BCrypt** para las contraseñas. Unicamente se almacena el hash de cada contraseña
+- **Error de inicio de sesion generico:** un nombre de usuario incorrecto y una contraseña incorrecta devuelven el mismo `401`, evitando que el endpoint revele que nombres de usuario existen. El registro si informa de los duplicados (`409`)
 - **ID del usuario como `sub`:** el identificador nunca cambia y los servicios lo obtienen directamente de la autenticacion.
-- **Autorizacion:** en esta fase, todos los usuarios autenticados tienen los mismos permisos. El acceso a conversaciones y salas se basa en la pertenencia a ellas y se incorpora con la API REST (fase 4), ademas de revisarse en la fase 7.
-- **Funcionalidades aplazadas intencionadamente:** tokens de renovacion (*refresh tokens*) y cierre de sesion (en su lugar, los tokens de acceso tienen una duracion limitada), inicio de sesion mediante correo electronico, verificacion del correo electronico, restablecimiento de contraseñas y limitacion de peticiones (*rate limiting*) (fase 7).
+- **Autorizacion:** en esta fase, todos los usuarios autenticados tienen los mismos permisos. El acceso a conversaciones y salas se basa en la pertenencia a ellas y se incorpora con la API REST (fase 4), ademas de revisarse en la fase 7
+- **Funcionalidades aplazadas intencionadamente:** tokens de renovacion (*refresh tokens*) y cierre de sesion (en su lugar, los tokens de acceso tienen una duracion limitada), verificación del correo electrónico, restablecimiento de contraseñas y limitación de peticiones (rate limiting) (fase 7)
+- **Inicio de sesion con nombre de usuario o correo electronico:** el campo de inicio de sesion acepta cualquiera de los dos. Los nombres de usuario no pueden contener @, por lo que no existe ambigüedad entre ambos identificadores. Las credenciales incorrectas siempre devuelven el mismo 401, independientemente del identificador utilizado
