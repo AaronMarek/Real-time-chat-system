@@ -1,0 +1,20 @@
+### Registrar un usuario (se espera un codigo 201 Created)
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "alice",
+  "email": "alice@example.com",
+  "password": "secret-pass-123",
+  "displayName": "Alice"
+}
+
+### Registrar un usuario con datos no validos (se espera un código 400 con un objeto "errors")
+POST http://localhost:8080/api/auth/register
+Content-Type: application/json
+
+{
+  "username": "a b",
+  "email": "not-an-email",
+  "password": "short"
+}
