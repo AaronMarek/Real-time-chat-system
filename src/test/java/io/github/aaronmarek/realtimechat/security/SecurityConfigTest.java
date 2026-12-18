@@ -1,6 +1,7 @@
 package io.github.aaronmarek.realtimechat.security;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import io.github.aaronmarek.realtimechat.support.AbstractWebIntegrationTest;
 import io.github.aaronmarek.realtimechat.support.MySqlTestContainer;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,17 +28,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
-class SecurityConfigTest {
+class SecurityConfigTest extends AbstractWebIntegrationTest {
 
     private static final String PROTECTED_PATH = "/api/users/me";
-
-    @DynamicPropertySource
-    static void datasourceProperties(DynamicPropertyRegistry registry) {
-        MySqlTestContainer.register(registry);
-    }
-
-    @Autowired
-    private MockMvc mockMvc;
 
     @Autowired
     private JwtEncoder jwtEncoder;
